@@ -10,3 +10,5 @@ dist/
 graphify-out/
 worktrees/
 __pycache__/
+/worktrees/
+/graphify-out/
