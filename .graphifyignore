@@ -2,3 +2,5 @@ worktrees/
 .fixture/
 bin/
 dist/
+/worktrees/
+/graphify-out/

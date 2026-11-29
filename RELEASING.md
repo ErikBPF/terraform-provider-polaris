@@ -5,9 +5,9 @@ Use this repository's own semantic versions, starting with `0.1.0`.
 
 ## One-time setup
 
-1. Use the maintainer signing key already registered for the `ErikBPF` namespace.
+1. Register this repository's public signing key for the `ErikBPF` namespace.
 2. Verify [docs/release-signing-key.asc](docs/release-signing-key.asc) has fingerprint
-   `F3E389BAE314FA1CEE23C06E64588A337187C497`.
+   `752DAB041F84DE212D823237FB039AB288CE04FA`.
 3. Configure `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE` and variable
    `RELEASE_SIGNING_KEY_FINGERPRINT` only in the protected `production-release`
    environment. Do not duplicate signing keys as repository secrets: those
@@ -17,8 +17,7 @@ Use this repository's own semantic versions, starting with `0.1.0`.
 5. The provider registration is already created. Confirm each signed release is
    indexed; resync through Registry settings if a release is not discovered.
 
-The key is shared with the maintainer's other providers. Signing values are resolved
-from the existing encrypted store into the protected environment; no private key,
+Each repository uses its own signing key in the protected environment; no private key,
 passphrase, state, plan or debug log belongs in source. Keep prior public signing
 keys and immutable release assets available for existing consumers.
 
