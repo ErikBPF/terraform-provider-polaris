@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Restore the pinned Go 1.26.10 compiler for release verification and builds;
+  provider resource schemas and APIs are unchanged.
+
 ## 0.1.0
 
 First owned release for Apache Polaris 1.9.0, based on the licensed Apache scaffold.
