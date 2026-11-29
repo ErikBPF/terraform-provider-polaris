@@ -25,12 +25,19 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [ -n "$VERSION" ]; then
             test "$GITHUB_REF_NAME" = main
-            python3 -c 'import os,re; assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", os.environ["VERSION"])'
           else
             test "$GITHUB_REF_TYPE" = tag
+            export VERSION="${GITHUB_REF_NAME#v}"
           fi
+          python3 - <<'PYVERSION'
+          import os, re
+          number = r'(?:0|[1-9][0-9]*)'
+          identifier = r'(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)'
+          pattern = rf'{number}\.{number}\.{number}(?:-{identifier}(?:\.{identifier})*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?'
+          assert re.fullmatch(pattern, os.environ['VERSION']), 'invalid semantic version'
+          PYVERSION
       - uses: actions/setup-go@7a3fe6cf4cb3a834922a1244abfce67bcef6a0c5 # v6.2.0
         with:
           go-version-file: go.mod
@@ -38,6 +45,7 @@ jobs:
       - run: go vet ./...
       - run: go test -race -count=1 -timeout=5m ./...
   acceptance:
+    needs: verify
     uses: ./.github/workflows/acceptance.yml
   release:
     needs: [verify, acceptance]
@@ -73,7 +81,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$GITHUB_REF_NAME"
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [ -n "$VERSION" ]; then
             tag="v$VERSION"
             if ! git show-ref --verify --quiet "refs/tags/$tag"; then
               git config user.name 'ErikBPF release signing'
